@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สุ่มเมนูอาหารตามสั่ง & อาหารไทย</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #f97316;
+      --primary-hover: #ea580c;
+      --bg: #fff7ed;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #fed7aa;
+      --line-green: #06c755;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.15), 0 8px 10px -6px rgba(249, 115, 22, 0.1);
+      width: 100%;
+      max-width: 480px;
+      padding: 2rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.25rem;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .filter-group {
+      display: flex;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .result-box {
+      background: #fffaf5;
+      border: 2px dashed var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem 1rem;
+      margin-bottom: 1.25rem;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .category-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      background: #fed7aa;
+      color: #9a3412;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+    }
+    .menu-name {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary-hover);
+      line-height: 1.35;
+      margin-bottom: 0.25rem;
+    }
+    .extra-option {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .btn-random {
+      background: var(--primary);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 0.75rem;
+      padding: 0.8rem 1.5rem;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: 0 4px 6px -1px rgba(249, 115, 22, 0.3);
+      transition: all 0.2s ease;
+      margin-bottom: 1rem;
+    }
+    .btn-random:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+    .share-section {
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+      border-top: 1px solid #f3f4f6;
+      padding-top: 1rem;
+    }
+    .share-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+    .share-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .btn-share {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.6rem 0.5rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: opacity 0.2s;
+    }
+    .btn-share:hover {
+      opacity: 0.9;
+    }
+    .btn-line {
+      background: var(--line-green);
+      color: white;
+    }
+    .btn-copy {
+      background: #f3f4f6;
+      color: var(--text-main);
+      border: 1px solid #d1d5db;
+    }
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(31, 41, 55, 0.9);
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+    .animate-pop {
+      animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes pop {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>เที่ยงนี้กินอะไรดี?</h1>
+  <p class="subtitle">สุ่มเมนูอาหารตามสั่ง & อาหารไทย</p>
+  <div class="filter-group">
+    <button class="filter-btn active" onclick="setCategory('all', this)">ทั้งหมด</button>
+    <button class="filter-btn" onclick="setCategory('ราดข้าว', this)">จานด่วน/ราดข้าว</button>
+    <button class="filter-btn" onclick="setCategory('เส้น', this)">เมนูเส้น</button>
+    <button class="filter-btn" onclick="setCategory('แกง/ต้ม', this)">ต้ม/แกง</button>
+    <button class="filter-btn" onclick="setCategory('คลีน/เบา', this)">คลีน/เบาๆ</button>
+  </div>
+  <div class="result-box" id="result-container">
+    <span class="category-badge" id="category-badge">กดปุ่มด้านล่างเพื่อสุ่ม</span>
+    <div class="menu-name" id="menu-name">วันนี้กินอะไรดีนะ?</div>
+    <div class="extra-option" id="extra-option"></div>
+  </div>
+  <button class="btn-random" onclick="randomMenu()">🎲 สุ่มเมนูเลย!</button>
+  <div class="share-section" id="share-section">
+    <div class="share-title">ส่งต่อเมนูนี้ให้เพื่อน:</div>
+    <div class="share-buttons">
+      <a id="btn-share-line" class="btn-share btn-line" target="_blank">
+        💬 ส่งเข้า LINE
+      </a>
+      <button class="btn-share btn-copy" onclick="copyShareText()">
+        📋 คัดลอกข้อความ
+      </button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">คัดลอกข้อความเรียบร้อย!</div>
+<script>
+const menuDatabase = [
+  // หมวด ราดข้าว
+  { name: "กะเพราหมูกรอบ", cat: "ราดข้าว", needEgg: true },
+  { name: "กะเพราเนื้อสับพริกแห้ง", cat: "ราดข้าว", needEgg: true },
+  { name: "กะเพราไก่ชิ้นหน่อไม้ดอง", cat: "ราดข้าว", needEgg: true },
+  { name: "กะเพราหมูสับไข่เยี่ยวม้า", cat: "ราดข้าว", needEgg: false },
+  { name: "กะเพราทะเลรวมมิตร", cat: "ราดข้าว", needEgg: true },
+  { name: "หมูกระเทียมพริกไทย", cat: "ราดข้าว", needEgg: true },
+  { name: "ไก่ผัดเม็ดมะม่วงหิมพานต์", cat: "ราดข้าว", needEgg: false },
+  { name: "คะน้าหมูกรอบ", cat: "ราดข้าว", needEgg: true },
+  { name: "คะน้าปลาเค็ม", cat: "ราดข้าว", needEgg: true },
+  { name: "ผัดพริกแกงหมูกรอบถั่วฝักยาว", cat: "ราดข้าว", needEgg: true },
+  { name: "ผัดพริกเผาหมูกรอบ", cat: "ราดข้าว", needEgg: true },
+  { name: "ผัดพริกเผาหอยลาย", cat: "ราดข้าว", needEgg: false },
+  { name: "ผัดพริกหยวกตับหมู / ไก่", cat: "ราดข้าว", needEgg: true },
+  { name: "ผัดผงกะหรี่ทะเลรวม", cat: "ราดข้าว", needEgg: false },
+  { name: "ผัดฉ่าปลากะพง / ทะเล", cat: "ราดข้าว", needEgg: true },
+  { name: "ข้าวผัดหมู / ไก่", cat: "ราดข้าว", needEgg: false },
+  { name: "ข้าวผัดปู / กุ้ง", cat: "ราดข้าว", needEgg: false },
+  { name: "ข้าวผัดต้มยำทะเล", cat: "ราดข้าว", needEgg: false },
+  { name: "ข้าวผัดกุนเชียง / แหนม", cat: "ราดข้าว", needEgg: false },
+  { name: "ข้าวผัดโบราณ (ซีอิ๊วดำ)", cat: "ราดข้าว", needEgg: true },
+  { name: "ข้าวหมูทอดน้ำปลา", cat: "ราดข้าว", needEgg: true },
+  { name: "ข้าวไข่เจียวหมูสับฟูๆ", cat: "ราดข้าว", needEgg: false },
+  { name: "ข้าวไข่ข้นกุ้งสด", cat: "ราดข้าว", needEgg: false },
+  { name: "ผัดเปรี้ยวหวานหมู / กุ้ง", cat: "ราดข้าว", needEgg: false },
+  { name: "ผัดแขนงหมูกรอบ", cat: "ราดข้าว", needEgg: true },
+  { name: "ผัดผักบุ้งไฟแดงหมูกรอบ", cat: "ราดข้าว", needEgg: true },
+  { name: "ผัดผักรวมมิตรกุ้งสด", cat: "ราดข้าว", needEgg: true },
+  { name: "ผัดกะหล่ำปลีน้ำปลาหมูกรอบ", cat: "ราดข้าว", needEgg: true },
+  { name: "คั่วกลิ้งหมูสับรสจัด", cat: "ราดข้าว", needEgg: true },
+  // หมวด เส้น
+  { name: "ผัดซีอิ๊วเส้นใหญ่หมูนุ่ม", cat: "เส้น", needEgg: false },
+  { name: "ราดหน้าเส้นใหญ่หมูหมัก", cat: "เส้น", needEgg: false },
+  { name: "ราดหน้าหมี่กรอบทะเล", cat: "เส้น", needEgg: false },
+  { name: "ผัดขี้เมาเส้นใหญ่ทะเล", cat: "เส้น", needEgg: false },
+  { name: "ผัดไทยกุ้งสด", cat: "เส้น", needEgg: false },
+  { name: "ก๋วยเตี๋ยวคั่วไก่", cat: "เส้น", needEgg: false },
+  { name: "มาม่าผัดขี้เมาหมูสับ", cat: "เส้น", needEgg: true },
+  { name: "วุ้นเส้นผัดไข่ใส่หมูสับ", cat: "เส้น", needEgg: false },
+  { name: "สปาเก็ตตี้ขี้เมาเบคอน", cat: "เส้น", needEgg: false },
+  // หมวด แกง/ต้ม
+  { name: "ต้มยำกุ้งน้ำข้น + ข้าวสวย", cat: "แกง/ต้ม", needEgg: true },
+  { name: "ต้มยำปลากะพงน้ำใส + ข้าวสวย", cat: "แกง/ต้ม", needEgg: true },
+  { name: "ต้มแซ่บกระดูกอ่อน + ข้าวสวย", cat: "แกง/ต้ม", needEgg: true },
+  { name: "ต้มข่าไก่ + ข้าวสวย", cat: "แกง/ต้ม", needEgg: true },
+  { name: "ต้มจืดเต้าหู้หมูสับสาหร่าย + ข้าวสวย", cat: "แกง/ต้ม", needEgg: true },
+  { name: "แกงจืดไข่น้ำ + ข้าวสวย", cat: "แกง/ต้ม", needEgg: false },
+  { name: "แกงส้มชะอมกุ้ง + ข้าวสวย", cat: "แกง/ต้ม", needEgg: true },
+  { name: "แกงเขียวหวานไก่ + ข้าวสวย", cat: "แกง/ต้ม", needEgg: true },
+  { name: "แกงป่าหมูสับ + ข้าวสวย", cat: "แกง/ต้ม", needEgg: true },
+  { name: "พะแนงหมู + ข้าวสวย", cat: "แกง/ต้ม", needEgg: true },
+  // หมวด คลีน/เบา
+  { name: "สุกี้น้ำรวมมิตร / อกไก่", cat: "คลีน/เบา", needEgg: false },
+  { name: "สุกี้แห้งรวมมิตร / ทะเล", cat: "คลีน/เบา", needEgg: false },
+  { name: "ต้มเลือดหมูใบตำลึง + ข้าวสวย", cat: "คลีน/เบา", needEgg: false },
+  { name: "ข้าวต้มปลากะพงสด", cat: "คลีน/เบา", needEgg: false },
+  { name: "ยำวุ้นเส้นหมูสับรวมมิตร", cat: "คลีน/เบา", needEgg: false },
+  { name: "ยำไข่ดาวทรงเครื่อง + ข้าวสวย", cat: "คลีน/เบา", needEgg: false },
+  { name: "ผัดบล็อกโคลี่กุ้งสด + ข้าวสวย", cat: "คลีน/เบา", needEgg: false },
+  { name: "ผัดยอดมะระหวานน้ำมันหอย + ข้าวสวย", cat: "คลีน/เบา", needEgg: true }
+];
+const eggOptions = ["ไข่ดาวกรอบๆ ไข่แดงเยิ้ม", "ไข่ดาวน้ำ (ไม่มัน)", "ไข่เจียวฟูนุ่ม", "ไข่ต้มยางมะตูม", "ไม่เพิ่มไข่"];
+let currentCategory = 'all';
+let currentMenu = null;
+let currentEgg = "";
+function setCategory(cat, btn) {
+  currentCategory = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function displayResult(menu, egg) {
+  currentMenu = menu;
+  currentEgg = egg;
+  const container = document.getElementById('result-container');
+  const catBadge = document.getElementById('category-badge');
+  const menuName = document.getElementById('menu-name');
+  const extraOption = document.getElementById('extra-option');
+  const shareSection = document.getElementById('share-section');
+  container.classList.remove('animate-pop');
+  void container.offsetWidth;
+  container.classList.add('animate-pop');
+  catBadge.innerText = menu.cat;
+  menuName.innerText = menu.name;
+  if (egg && egg !== "ไม่เพิ่มไข่") {
+    extraOption.innerText = `แนะนำสั่งคู่: + ${egg}`;
+  } else {
+    extraOption.innerText = "";
+  }
+  // Update LINE Share Link
+  const shareText = `เที่ยงนี้กิน: ${menu.name}${egg && egg !== 'ไม่เพิ่มไข่' ? ' (+ ' + egg + ')' : ''} 🍽️ สั่งเลย!`;
+  const lineShareUrl = `https://line.me/R/msg/text/?${encodeURIComponent(shareText)}`;
+  document.getElementById('btn-share-line').href = lineShareUrl;
+  shareSection.style.display = 'flex';
+}
+function randomMenu() {
+  const filteredList = currentCategory === 'all'
+    ? menuDatabase
+    : menuDatabase.filter(item => item.cat === currentCategory);
+  const selected = filteredList[Math.floor(Math.random() * filteredList.length)];
+  let selectedEgg = "";
+
+  if (selected.needEgg) {
+    selectedEgg = eggOptions[Math.floor(Math.random() * eggOptions.length)];
+  }
+  displayResult(selected, selectedEgg);
+}
+function copyShareText() {
+  if (!currentMenu) return;
+  const eggText = currentEgg && currentEgg !== 'ไม่เพิ่มไข่' ? ` (+ ${currentEgg})` : '';
+  const text = `เที่ยงนี้กิน: ${currentMenu.name}${eggText} 🍽️ สั่งตามนี้เลย!`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    showToast();
+  });
+}
+function showToast() {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2000);
+}
+// ตรวจสอบ URL Parameter เผื่อเพื่อนเปิดลิงก์ที่มีชื่อเมนูแนบมา
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const menuParam = params.get('m');
+  if (menuParam) {
+    const found = menuDatabase.find(item => item.name === menuParam);
+    if (found) {
+      displayResult(found, params.get('e') || "");
+    }
+  }
+});
+</script>
+</body>
+</html>
